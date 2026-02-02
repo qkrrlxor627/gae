@@ -1,3 +1,4 @@
+> 실제 사용하지는 않지만 실전 코드에서 상속해서 쓰는 `spotmicro.py`, `flat_env_cfg.py`, `rough_env_cfg.py`를 간략하게 분석한다.
 # SpotMicro 코드 리뷰 보고서 (Chung Review)
 
 **날짜:** 2026-01-26  
@@ -68,21 +69,6 @@
 
 - **보상 함수**:
   - `base_height_l2`: 목표 높이 0.19m (flat은 0.18m). 지형 요철을 고려해 약간 높게 잡은 것으로 보입니다.
-
-### 🎓 4. `rough_student_env_cfg.py` (Blind Policy / Student)
-센서 없이 고유수용성 감각(Proprioception)만으로 주행하는 Student 모델 학습용입니다.
-
-- **구조적 특징**:
-  - **Teacher-Student 학습**: `observations`가 Policy(Student)와 Critic(Teacher) 그룹으로 나뉘어 있습니다. (현재 코드는 Policy/Critic 구성이 동일함 - 의도된 사항인지 확인 필요)
-  - **Blind Policy**: `height_scanner`가 `None`이며 관측 데이터에 지형 정보가 포함되지 않습니다.
-
-- **⚠️ 중요 이슈 (Sensor Optimization)**:
-  - **센서 범위 제한**: `contact_forces`의 `prim_path`가 `"{ENV_REGEX_NS}/Robot/.*foot.*"`로 설정되어 **발바닥 접촉만 감지**합니다. (다른 환경은 전체 바디 감지)
-  - **영향**:
-    - **장점**: 시뮬레이션 속도 향상 및 메모리 절약.
-    - **단점**: 몸통이나 허벅지 등이 장애물에 부딪히는 것을 감지하지 못합니다. 따라서 `undesired_contacts`(원치 않는 접촉) 보상이 비활성화(`None`) 되어 있습니다. 로봇이 넘어져도 패널티를 덜 받을 수 있어, 넘어지는 자세를 학습할 위험이 있습니다.
-    - **종료 조건**: `terminations.base_contact = None`으로 설정되어 있어, 몸통이 바닥에 닿아도 에피소드가 끝나지 않을 수 있습니다.
-
 ---
 
 ## 3. 센서 및 하드웨어 설정 심층 분석
@@ -117,11 +103,6 @@
 1.  **USD 경로 수정 (우선순위 높음)**:
     - `spotmicro_quad.py`의 절대 경로를 환경 변수나 상대 경로로 변경하여 이식성을 확보하십시오.
 
-2.  **Student 환경의 안전 장치 보완**:
-    - `rough_student_env_cfg.py`에서 몸통 접촉 감지가 꺼져 있는 것은 위험할 수 있습니다. 메모리 문제가 심각하지 않다면 접촉 센서 범위를 전체(`Robot/.*`)로 되돌리고 `undesired_contacts` 보상과 `base_contact` 종료 조건을 활성화하는 것을 권장합니다.
-
-3.  **이름 규칙(Naming Convention) 확인**:
+2.  **이름 규칙(Naming Convention) 확인**:
     - USD 파일의 `base_link` 이름 일치 여부를 `inspect_usd.py` 등으로 재확인하십시오. 불일치 시 학습이 전혀 되지 않을 수 있습니다.
-
-4.  **관측 공간 차별화**:
-    - `rough_student_env_cfg.py`에서 Teacher(Critic)는 지형 정보나 특권 정보(Privileged Info)를 더 볼 수 있어야 Student를 잘 가르칠 수 있습니다. 현재 Policy와 Critic의 관측이 동일해 보입니다. 확인이 필요합니다.
+    - 
