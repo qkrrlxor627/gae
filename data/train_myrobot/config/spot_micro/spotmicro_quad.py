@@ -14,7 +14,7 @@ SPOTMICRO_QUAD_CFG = ArticulationCfg(
         
         # [중요] 접촉 센서 활성화 여부
         # True로 설정해야 발바닥 접촉력 등을 감지할 수 있습니다.
-        # *_no_sensor.py 환경에서는 이 설정이 True여도 코드 레벨에서 센서를 비활성화합니다.
+        # *_no_sensor.py 환경에서는 이 설정이 True여도 코드 레벨에서 센서를 비활성화합니다(observation 만 제거)
         activate_contact_sensors=True,
         
         # Rigid Body (강체) 물리 속성

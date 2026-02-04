@@ -20,6 +20,12 @@ class SpotMicroRoughNoSensorEnvCfg(SpotMicroRoughEnvCfg):
         self.rewards.flat_orientation_l2.weight = -0.5
         self.rewards.action_rate_l2.weight = -0.005
 
+        # --- Phase 2: 명령 범위 확대 (2026-02-04) ---
+        # [Fix] 움직임 활성화 및 탐색 유도 (속도 범위 현실화)
+        self.commands.base_velocity.ranges.lin_vel_x = (-0.6, 0.6)
+        self.commands.base_velocity.ranges.lin_vel_y = (-0.3, 0.3)
+        self.commands.base_velocity.ranges.ang_vel_z = (-0.6, 0.6)
+
         # --- 센서 비활성화 ---
         self.scene.height_scanner = None
         # 주의: Base Contact 종료 조건을 위해 contact_forces 센서는 scene에 남겨둠 (물리 계산용)
@@ -30,9 +36,9 @@ class SpotMicroRoughNoSensorEnvCfg(SpotMicroRoughEnvCfg):
         self.observations.policy.contact_forces = None # 명시적 차단
 
         # --- 관련 보상 비활성화 ---
-        # 센서 의존 보상 제거
-        self.rewards.feet_air_time = None
-        self.rewards.undesired_contacts = None
+        # [Restore] Blind Policy도 물리 엔진의 Privileged Info를 통해 학습 가능
+        # self.rewards.feet_air_time = None
+        # self.rewards.undesired_contacts = None
         
         # setattr로 추가된 보상 제거 (feet_contact_forces)
         if hasattr(self.rewards, "feet_contact_forces"):
