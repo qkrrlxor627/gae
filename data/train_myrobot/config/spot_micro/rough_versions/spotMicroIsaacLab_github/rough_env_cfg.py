@@ -16,18 +16,18 @@ class SpotMicroRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.scene.robot = SPOTMICRO_QUAD_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
         self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/base_link"
         # scale down the terrains because the robot is small
-        self.scene.terrain.terrain_generator.sub_terrains["boxes"].grid_height_range = (0.025, 0.1)
-        self.scene.terrain.terrain_generator.sub_terrains["random_rough"].noise_range = (0.01, 0.06)
-        self.scene.terrain.terrain_generator.sub_terrains["random_rough"].noise_step = 0.01
+        # /0.5(50%로 축소) 스케일링
+        self.scene.terrain.terrain_generator.sub_terrains["boxes"].grid_height_range = (0.0125, 0.5)
+        self.scene.terrain.terrain_generator.sub_terrains["random_rough"].noise_range = (0.005, 0.03)
+        self.scene.terrain.terrain_generator.sub_terrains["random_rough"].noise_step = 0.005
 
         # reduce action scale
         self.actions.joint_pos.scale = 0.25
 
         # event
         self.events.push_robot = None
-        self.events.add_base_mass.params["mass_distribution_params"] = (-1.0, 3.0)
         self.events.add_base_mass.params["asset_cfg"].body_names = "base_link"
-        self.events.base_external_force_torque.params["asset_cfg"].body_names = "base_link"
+        self.events.add_base_mass.params["mass_distribution_params"] = (-0.2, 0.4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        self.events.base_external_force_torque.params["asset_cfg"].body_names = "base_link"
         self.events.reset_robot_joints.params["position_range"] = (1.0, 1.0)
         self.events.reset_base.params = {
             "pose_range": {"x": (-0.5, 0.5), "y": (-0.5, 0.5), "yaw": (-3.14, 3.14)},
@@ -51,7 +51,10 @@ class SpotMicroRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.dof_acc_l2.weight = -2.5e-7
 
         # terminations
-        self.terminations.base_contact.params["sensor_cfg"].body_names = "base_link"
+        # front_link, rear_link 종료 조건 추가
+        self.terminations.base_contact.params["sensor_cfg"].body_names = [
+            "base_link", "front_link","rear_link"
+        ]
 
 @configclass
 class SpotMicroRoughEnvCfg_PLAY(SpotMicroRoughEnvCfg):
