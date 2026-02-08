@@ -5,6 +5,7 @@
 .vscode/
 *.code-workspace
 .history/
+.claude/
 
 ############################
 # OS / System junk
@@ -16,8 +17,10 @@ nul
 ############################
 # Environment / Secrets
 ############################
-*.env
-.env.*
+.env
+.env.local
+.env.*.local
+!.env.example
 backend/src/main/resources/application-dev.yml
 
 ############################
@@ -26,9 +29,18 @@ backend/src/main/resources/application-dev.yml
 backend/db_data/
 backend/server.log
 backend/nul
+backend/build/
+backend/.gradle/
 *.db
 *.db-shm
 *.db-wal
+
+############################
+# Frontend
+############################
+frontend/node_modules/
+frontend/dist/
+frontend/dev-dist/
 
 ############################
 # Mosquitto
@@ -41,6 +53,13 @@ mosquitto/log/
 ############################
 *.mp3
 *.wav
+
+############################
+# Logs
+############################
+*.log
+npm-debug.log*
+yarn-debug.log*
 
 ############################
 # Personal notes
